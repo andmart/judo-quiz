@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Judô Quiz de Vocabulário</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Bebas+Neue&family=Inter:wght@300;400;600&display=swap');
+
+  :root {
+    --red: #c0392b;
+    --dark: #0d0d0d;
+    --cream: #f5f0e8;
+    --gold: #d4a017;
+    --ink: #1a1a1a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--dark);
+    color: var(--cream);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(192,57,43,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(212,160,23,0.05) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 520px;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  header {
+    margin-bottom: 32px;
+  }
+
+  .jp-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 2.8rem;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    line-height: 1;
+    text-shadow: 0 0 40px rgba(212,160,23,0.3);
+  }
+
+  .subtitle {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.35em;
+    color: rgba(245,240,232,0.4);
+    margin-top: 6px;
+  }
+
+  .divider {
+    width: 60px;
+    height: 2px;
+    background: var(--red);
+    margin: 16px auto;
+  }
+
+  /* CATEGORY BADGE */
+  .category-badge {
+    display: inline-block;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    color: var(--red);
+    border: 1px solid rgba(192,57,43,0.4);
+    padding: 4px 14px;
+    border-radius: 2px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+
+  /* CARD */
+  .card {
+    background: rgba(245,240,232,0.04);
+    border: 1px solid rgba(245,240,232,0.08);
+    border-radius: 4px;
+    padding: 40px 32px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: attr(data-num);
+    position: absolute;
+    top: 12px;
+    right: 20px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 5rem;
+    color: rgba(245,240,232,0.04);
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .term-jp {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--cream);
+    margin-bottom: 4px;
+    transition: opacity 0.3s;
+  }
+
+  .term-romanized {
+    font-size: 0.9rem;
+    color: rgba(245,240,232,0.35);
+    letter-spacing: 0.15em;
+    margin-bottom: 28px;
+    font-weight: 300;
+  }
+
+  .answer-area {
+    margin-top: 20px;
+    min-height: 44px;
+  }
+
+  .answer {
+    font-size: 1.3rem;
+    color: var(--gold);
+    font-weight: 600;
+    display: none;
+  }
+
+  /* SPEAK BUTTON */
+  .speak-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: var(--red);
+    color: white;
+    border: none;
+    padding: 14px 32px;
+    border-radius: 3px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.2em;
+    cursor: pointer;
+    width: 100%;
+    margin-bottom: 12px;
+    transition: background 0.2s, transform 0.1s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .speak-btn:hover { background: #a93226; }
+  .speak-btn:active { transform: scale(0.98); }
+
+  .speak-btn.speaking {
+    background: #2c3e50;
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(192,57,43,0.5); }
+    50% { box-shadow: 0 0 0 10px rgba(192,57,43,0); }
+  }
+
+  .speak-icon {
+    font-size: 1.2rem;
+  }
+
+  /* CONTROLS */
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .btn {
+    background: transparent;
+    border: 1px solid rgba(245,240,232,0.15);
+    color: var(--cream);
+    padding: 11px;
+    border-radius: 3px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.95rem;
+    letter-spacing: 0.2em;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .btn:hover {
+    background: rgba(245,240,232,0.08);
+    border-color: rgba(245,240,232,0.3);
+  }
+
+  .btn.reveal-btn {
+    border-color: rgba(212,160,23,0.4);
+    color: var(--gold);
+  }
+
+  .btn.reveal-btn:hover {
+    background: rgba(212,160,23,0.1);
+  }
+
+  /* PROGRESS */
+  .progress-bar {
+    height: 2px;
+    background: rgba(245,240,232,0.08);
+    border-radius: 1px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--red);
+    transition: width 0.4s ease;
+  }
+
+  .progress-text {
+    font-size: 0.78rem;
+    letter-spacing: 0.2em;
+    color: rgba(245,240,232,0.35);
+    margin-bottom: 6px;
+  }
+
+  /* SCORE */
+  .score-row {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    margin-top: 16px;
+  }
+
+  .score-item {
+    text-align: center;
+  }
+
+  .score-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    line-height: 1;
+  }
+
+  .score-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    color: rgba(245,240,232,0.4);
+    text-transform: uppercase;
+  }
+
+  .score-num.correct { color: #27ae60; }
+  .score-num.wrong { color: var(--red); }
+  .score-num.total { color: var(--gold); }
+
+  /* FILTER */
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  .filter-btn {
+    background: transparent;
+    border: 1px solid rgba(245,240,232,0.12);
+    color: rgba(245,240,232,0.5);
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .filter-btn.active {
+    background: rgba(192,57,43,0.2);
+    border-color: var(--red);
+    color: var(--cream);
+  }
+
+  /* VOICE WAVE ANIMATION */
+  .wave {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: 20px;
+    margin: 0 8px;
+  }
+
+  .wave.active { display: flex; }
+
+  .wave span {
+    display: block;
+    width: 3px;
+    border-radius: 2px;
+    background: white;
+    animation: waveBar 0.8s ease-in-out infinite;
+  }
+
+  .wave span:nth-child(1) { height: 8px; animation-delay: 0s; }
+  .wave span:nth-child(2) { height: 16px; animation-delay: 0.1s; }
+  .wave span:nth-child(3) { height: 12px; animation-delay: 0.2s; }
+  .wave span:nth-child(4) { height: 16px; animation-delay: 0.15s; }
+  .wave span:nth-child(5) { height: 8px; animation-delay: 0.05s; }
+
+  @keyframes waveBar {
+    0%, 100% { transform: scaleY(0.4); }
+    50% { transform: scaleY(1); }
+  }
+
+  /* FINISH */
+  .finish-screen {
+    display: none;
+    text-align: center;
+    padding: 40px 20px;
+  }
+
+  .finish-screen.show { display: block; }
+
+  .finish-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 2.5rem;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+
+  .final-score {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 5rem;
+    line-height: 1;
+    color: var(--cream);
+  }
+
+  .final-score span { color: var(--gold); }
+
+  .restart-btn {
+    margin-top: 24px;
+    background: var(--red);
+    color: white;
+    border: none;
+    padding: 14px 48px;
+    border-radius: 3px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.25em;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .restart-btn:hover { background: #a93226; }
+
+  .no-tts-warning {
+    background: rgba(212,160,23,0.1);
+    border: 1px solid rgba(212,160,23,0.3);
+    border-radius: 3px;
+    padding: 10px 16px;
+    font-size: 0.8rem;
+    color: var(--gold);
+    margin-bottom: 16px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="jp-title">柔道</div>
+    <div class="subtitle">Quiz de Vocabulário</div>
+    <div class="divider"></div>
+  </header>
+
+  <div class="no-tts-warning" id="ttsWarning">
+    ⚠️ Síntese de voz não disponível neste navegador. Os termos serão exibidos em texto.
+  </div>
+
+  <!-- FILTER -->
+  <div class="filter-row" id="filterRow">
+    <button class="filter-btn active" onclick="setFilter('all')">Todos</button>
+    <button class="filter-btn" onclick="setFilter('posturas')">Posturas</button>
+    <button class="filter-btn" onclick="setFilter('nage')">Nage Waza</button>
+    <button class="filter-btn" onclick="setFilter('vocab')">Vocabulário</button>
+    <button class="filter-btn" onclick="setFilter('numeros')">Números</button>
+  </div>
+
+  <div id="quizArea">
+    <div class="progress-text" id="progressText">1 / 60</div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+
+    <div class="category-badge" id="categoryBadge">Posturas e Movimentos</div>
+
+    <div class="card" id="card" data-num="01">
+      <div class="term-jp" id="termJp">Seiza</div>
+      <div class="term-romanized" id="termRom">seiza</div>
+      <div class="answer-area">
+        <div class="answer" id="answer">Ajoelhado</div>
+      </div>
+    </div>
+
+    <button class="speak-btn" id="speakBtn" onclick="speakCurrent()">
+      <span class="speak-icon">🔊</span>
+      <span id="speakLabel">FALAR TERMO</span>
+      <div class="wave" id="wave">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </button>
+
+    <div class="controls">
+      <button class="btn reveal-btn" onclick="toggleAnswer()">👁 VER RESPOSTA</button>
+      <button class="btn" onclick="nextTerm()">PRÓXIMO →</button>
+      <button class="btn" onclick="markCorrect()">✓ ACERTEI</button>
+      <button class="btn" onclick="markWrong()">✗ ERREI</button>
+    </div>
+
+    <div class="score-row">
+      <div class="score-item">
+        <div class="score-num correct" id="scoreCorrect">0</div>
+        <div class="score-label">Acertos</div>
+      </div>
+      <div class="score-item">
+        <div class="score-num total" id="scoreTotal">0</div>
+        <div class="score-label">Vistos</div>
+      </div>
+      <div class="score-item">
+        <div class="score-num wrong" id="scoreWrong">0</div>
+        <div class="score-label">Erros</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="finish-screen" id="finishScreen">
+    <div class="finish-title">完了</div>
+    <p style="color:rgba(245,240,232,0.5);letter-spacing:.2em;font-size:.8rem;margin-bottom:20px;">QUIZ COMPLETO</p>
+    <div class="final-score" id="finalScore">0<span>/0</span></div>
+    <p style="color:rgba(245,240,232,0.4);font-size:.85rem;margin-top:8px;" id="finalMsg"></p>
+    <button class="restart-btn" onclick="restartQuiz()">REINICIAR</button>
+  </div>
+</div>
+
+<script>
+const ALL_TERMS = [
+  // Posturas e Movimentos
+  { jp: "正座", rom: "Seiza", pt: "Ajoelhado", cat: "posturas" },
+  { jp: "胡座", rom: "Agura", pt: "Sentado", cat: "posturas" },
+  { jp: "姿勢", rom: "Shisei", pt: "Postura natural", cat: "posturas" },
+  { jp: "自護体", rom: "Jigotai", pt: "Postura de defesa", cat: "posturas" },
+  { jp: "立礼", rom: "Ritsu rei", pt: "Saudação em pé", cat: "posturas" },
+  { jp: "座礼", rom: "Za rei", pt: "Saudação ajoelhado", cat: "posturas" },
+  { jp: "後受身", rom: "Ushiro Ukemi", pt: "Amortecimento de costas", cat: "posturas" },
+  { jp: "横受身", rom: "Yoko Ukemi", pt: "Amortecimento de lado", cat: "posturas" },
+  { jp: "前受身", rom: "Mae Ukemi", pt: "Amortecimento frontal", cat: "posturas" },
+  { jp: "前方回転受身", rom: "Zempô Kaiten Ukemi", pt: "Queda com giro frontal", cat: "posturas" },
+  { jp: "進退", rom: "Shintai", pt: "Caminhar", cat: "posturas" },
+  // Nage Waza - Ashi Waza
+  { jp: "大外刈", rom: "O-soto-gari", pt: "Grande ceifa externa", cat: "nage" },
+  { jp: "大内刈", rom: "O-uchi-gari", pt: "Grande ceifa interna", cat: "nage" },
+  { jp: "支釣込足", rom: "Sasae-tsurikomi-ashi", pt: "Perna de suporte e tração", cat: "nage" },
+  { jp: "出足払", rom: "De-ashi-harai", pt: "Varredura de pé avançando", cat: "nage" },
+  { jp: "内股", rom: "Uchi-Mata", pt: "Coxa interna", cat: "nage" },
+  { jp: "膝車", rom: "Hiza-guruma", pt: "Roda de joelho", cat: "nage" },
+  { jp: "小外刈", rom: "Ko-soto-gari", pt: "Pequena ceifa externa", cat: "nage" },
+  { jp: "小内刈", rom: "Ko-uchi-gari", pt: "Pequena ceifa interna", cat: "nage" },
+  { jp: "送足払", rom: "Okuri-ashi-harai", pt: "Varredura de pé deslizando", cat: "nage" },
+  { jp: "小外掛", rom: "Ko-soto-gake", pt: "Gancho externo pequeno", cat: "nage" },
+  { jp: "足車", rom: "Ashi-guruma", pt: "Roda de pé", cat: "nage" },
+  { jp: "払釣込足", rom: "Harai-tsurekomi-ashi", pt: "Varredura e tração de pé", cat: "nage" },
+  { jp: "大車", rom: "O-guruma", pt: "Grande roda", cat: "nage" },
+  // Vocabulário
+  { jp: "先生", rom: "Sensei", pt: "Professor", cat: "vocab" },
+  { jp: "柔道", rom: "Judo", pt: "Caminho suave", cat: "vocab" },
+  { jp: "柔道着", rom: "Judogui", pt: "Kimono", cat: "vocab" },
+  { jp: "帯", rom: "Obi", pt: "Faixa", cat: "vocab" },
+  { jp: "嘉納治五郎", rom: "Jigoro Kano", pt: "Criador do judô", cat: "vocab" },
+  { jp: "道場", rom: "Dojo", pt: "Local de treino", cat: "vocab" },
+  { jp: "右", rom: "Migi", pt: "Direita", cat: "vocab" },
+  { jp: "左", rom: "Hidari", pt: "Esquerda", cat: "vocab" },
+  { jp: "試合", rom: "Shiai", pt: "Competição", cat: "vocab" },
+  { jp: "始め", rom: "Hajime", pt: "Começar", cat: "vocab" },
+  { jp: "待て", rom: "Mate", pt: "Parar", cat: "vocab" },
+  { jp: "それまで", rom: "Soremade", pt: "Terminar", cat: "vocab" },
+  { jp: "気をつけ", rom: "Kiotsuke", pt: "Atenção", cat: "vocab" },
+  { jp: "襟", rom: "Eri", pt: "Gola", cat: "vocab" },
+  { jp: "袖", rom: "Sode", pt: "Manga", cat: "vocab" },
+  { jp: "一本", rom: "Ippon", pt: "Ponto perfeito", cat: "vocab" },
+  { jp: "受け", rom: "Uke", pt: "Pessoa que recebe a técnica", cat: "vocab" },
+  { jp: "取り", rom: "Tori", pt: "Pessoa que executa a técnica", cat: "vocab" },
+  { jp: "体捌き", rom: "Tai sabaki", pt: "Esquivar", cat: "vocab" },
+  { jp: "組み方", rom: "Kumi kata", pt: "Pega", cat: "vocab" },
+  { jp: "先輩", rom: "Sempai", pt: "Aluno mais antigo", cat: "vocab" },
+  // Números
+  { jp: "一", rom: "Ichi", pt: "1 (iti)", cat: "numeros" },
+  { jp: "二", rom: "Ni", pt: "2 (ni)", cat: "numeros" },
+  { jp: "三", rom: "San", pt: "3 (sam)", cat: "numeros" },
+  { jp: "四", rom: "Shi", pt: "4 (xi)", cat: "numeros" },
+  { jp: "五", rom: "Go", pt: "5 (go)", cat: "numeros" },
+  { jp: "六", rom: "Roku", pt: "6 (rôcu)", cat: "numeros" },
+  { jp: "七", rom: "Shichi", pt: "7 (xiti)", cat: "numeros" },
+  { jp: "八", rom: "Hachi", pt: "8 (ráti)", cat: "numeros" },
+  { jp: "九", rom: "Kyu", pt: "9 (kiu)", cat: "numeros" },
+  { jp: "十", rom: "Ju", pt: "10 (diu)", cat: "numeros" },
+];
+
+const CAT_LABELS = {
+  posturas: "Posturas e Movimentos",
+  nage: "Nage Waza — Ashi Waza",
+  vocab: "Vocabulário",
+  numeros: "Números",
+};
+
+let deck = [];
+let current = 0;
+let scoreCorrect = 0, scoreWrong = 0;
+let answered = 0;
+let activeFilter = 'all';
+let speaking = false;
+let utterance = null;
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function setFilter(f) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  restartQuiz();
+}
+
+function buildDeck() {
+  const base = activeFilter === 'all' ? ALL_TERMS : ALL_TERMS.filter(t => t.cat === activeFilter);
+  deck = shuffle([...base]);
+  current = 0;
+  scoreCorrect = 0;
+  scoreWrong = 0;
+  answered = 0;
+}
+
+function renderCard() {
+  const t = deck[current];
+  const answerEl = document.getElementById('answer');
+  answerEl.style.display = 'none';
+  answerEl.textContent = t.pt;
+  document.getElementById('termJp').textContent = t.jp;
+  document.getElementById('termRom').textContent = t.rom;
+  document.getElementById('card').dataset.num = String(current + 1).padStart(2, '0');
+  document.getElementById('categoryBadge').textContent = CAT_LABELS[t.cat];
+  updateProgress();
+  updateScore();
+}
+
+function updateProgress() {
+  const pct = ((current) / deck.length) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${current + 1} / ${deck.length}`;
+}
+
+function updateScore() {
+  document.getElementById('scoreCorrect').textContent = scoreCorrect;
+  document.getElementById('scoreWrong').textContent = scoreWrong;
+  document.getElementById('scoreTotal').textContent = answered;
+}
+
+function toggleAnswer() {
+  const el = document.getElementById('answer');
+  el.style.display = el.style.display === 'block' ? 'none' : 'block';
+}
+
+function nextTerm() {
+  stopSpeech();
+  if (current >= deck.length - 1) {
+    showFinish();
+    return;
+  }
+  current++;
+  renderCard();
+}
+
+function markCorrect() {
+  scoreCorrect++;
+  answered++;
+  nextTerm();
+}
+
+function markWrong() {
+  scoreWrong++;
+  answered++;
+  nextTerm();
+}
+
+function getVoices() {
+  return new Promise(resolve => {
+    const v = window.speechSynthesis.getVoices();
+    if (v.length) { resolve(v); return; }
+    window.speechSynthesis.onvoiceschanged = () => resolve(window.speechSynthesis.getVoices());
+  });
+}
+
+async function speakCurrent() {
+  if (!window.speechSynthesis) {
+    document.getElementById('ttsWarning').style.display = 'block';
+    return;
+  }
+
+  if (speaking) {
+    stopSpeech();
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const t = deck[current];
+  const btn = document.getElementById('speakBtn');
+  const wave = document.getElementById('wave');
+
+  const voices = await getVoices();
+  const preferredVoice = voices.find(v => v.lang.startsWith('pt')) ||
+                         voices.find(v => v.lang.startsWith('en')) ||
+                         voices.find(v => !v.lang.startsWith('ja'));
+
+  utterance = new SpeechSynthesisUtterance(t.rom);
+  utterance.rate = 0.85;
+  utterance.pitch = 1;
+  if (preferredVoice) utterance.voice = preferredVoice;
+
+  utterance.onstart = () => {
+    speaking = true;
+    btn.classList.add('speaking');
+    wave.classList.add('active');
+    document.getElementById('speakLabel').textContent = 'FALANDO...';
+  };
+
+  utterance.onend = () => {
+    speaking = false;
+    btn.classList.remove('speaking');
+    wave.classList.remove('active');
+    document.getElementById('speakLabel').textContent = 'FALAR TERMO';
+  };
+
+  utterance.onerror = (e) => {
+    speaking = false;
+    btn.classList.remove('speaking');
+    wave.classList.remove('active');
+    document.getElementById('speakLabel').textContent = 'FALAR TERMO';
+    if (e.error !== 'interrupted') {
+      document.getElementById('ttsWarning').style.display = 'block';
+    }
+  };
+
+  window.speechSynthesis.speak(utterance);
+}
+
+function stopSpeech() {
+  if (window.speechSynthesis) {
+    window.speechSynthesis.cancel();
+  }
+  speaking = false;
+  document.getElementById('speakBtn').classList.remove('speaking');
+  document.getElementById('wave').classList.remove('active');
+  document.getElementById('speakLabel').textContent = 'FALAR TERMO';
+}
+
+function showFinish() {
+  stopSpeech();
+  document.getElementById('quizArea').style.display = 'none';
+  document.getElementById('filterRow').style.display = 'none';
+  const fs = document.getElementById('finishScreen');
+  fs.classList.add('show');
+  const total = scoreCorrect + scoreWrong;
+  document.getElementById('finalScore').innerHTML = `${scoreCorrect}<span>/${total}</span>`;
+  const pct = total > 0 ? Math.round(scoreCorrect / total * 100) : 0;
+  let msg = pct >= 80 ? '🥋 Excelente! Você está pronto para o tatame!' :
+            pct >= 50 ? '💪 Bom progresso! Continue treinando.' :
+            '📚 Continue praticando, o judô exige dedicação!';
+  document.getElementById('finalMsg').textContent = msg;
+}
+
+function restartQuiz() {
+  stopSpeech();
+  buildDeck();
+  document.getElementById('quizArea').style.display = 'block';
+  document.getElementById('filterRow').style.display = 'flex';
+  document.getElementById('finishScreen').classList.remove('show');
+  renderCard();
+}
+
+// Init voices (some browsers need this)
+if (window.speechSynthesis) {
+  window.speechSynthesis.onvoiceschanged = (e) => {
+    console.log("voice changed" + e.target);
+  };
+  let voices = window.speechSynthesis.getVoices();
+  console.log(voices);
+} else {
+  document.getElementById('ttsWarning').style.display = 'block';
+}
+
+setTimeout(() => {
+    console.log("AQUI: " + window.speechSynthesis.getVoices());
+}, 2000);
+
+// Auto-speak on card change option — off by default
+// Start
+buildDeck();
+renderCard();
+</script>
+</body>
+</html>
